@@ -13,7 +13,7 @@ This repository is the actively maintained continuation of the original project 
 1. **Settings → Marketplace → Custom repositories**
 2. Select "Add from link" top right.
 3. **Github link** `https://github.com/paulvha/homeassistant_sen66`
-3. Search for **Sensirion SPS30** in Marketplace and install
+3. Search for **Sensirion SEN66** in Marketplace and install
 4. Restart Home Assistant
 
 ### Manual
@@ -67,7 +67,7 @@ Sensor
 |            .-------------.       /         \ |
 |            | x x x x x x |      |           ||
 |            '-------------'      |           ||
-|                                 |           || 
+|                                 |           ||
 |                                  \         / |
 '----------------------------------------------'
 ```
