@@ -1,0 +1,124 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Sensirion SEN66",
+        "description": "Enter the I2C bus, I2C address, and scan interval for the SEN66.",
+        "data": {
+          "i2c_bus": "I2C bus",
+          "addr": "I2C address",
+          "scan_interval": "Scan interval (seconds)"
+        },
+        "data_description": {
+          "i2c_bus": "I2C bus number (e.g. 1 or 2 for /dev/i2c-2).",
+          "addr": "7-bit I2C address in hexadecimal or decimal (default 0x6B).",
+          "scan_interval": "Seconds between measurements (minimum 2, default 30)."
+        }
+      }
+    },
+    "error": {
+      "invalid_address": "Invalid I2C address. Enter a value between 0x03 and 0x77.",
+      "cannot_connect": "Could not read valid data from the SEN66 on this bus and address.",
+      "unknown": "Unexpected error while connecting to the SEN66."
+    },
+    "abort": {
+      "already_configured": "This SEN66 (bus and address) is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configure SEN66 options",
+        "data": {
+          "scan_interval": "Scan interval (seconds)"
+        },
+        "data_description": {
+          "scan_interval": "Seconds between measurements (minimum 2, default 30)."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "mass_pm1": {
+        "name": "Mass PM1.0"
+      },
+      "mass_pm2": {
+        "name": "Mass PM2.5"
+      },
+      "mass_pm4": {
+        "name": "Mass PM4.0"
+      },
+      "mass_pm10": {
+        "name": "Mass PM4.0"
+      },
+      "humidity": {
+        "name": "Humidity"
+      },
+      "temperature": {
+        "name": "Temperature"
+      },
+      "voc_index": {
+        "name": "VOC_index"
+      },
+      "nox_index": {
+        "name": "NOx_index"
+      },
+      "num_co2": {
+        "name": "co2"
+      },
+      "num_pm0": {
+        "name": "Number PM0.5"
+      },
+      "num_pm1": {
+        "name": "Number PM1.0"
+      },
+      "num_pm2": {
+        "name": "Number PM2.5"
+      },
+      "num_pm4": {
+        "name": "Number PM4.0"
+      },
+      "num_pm10": {
+        "name": "Number PM10"
+      },
+      "status_register": {
+        "name": "Status register"
+      }
+    },
+    "button": {
+      "start_fan_cleaning": {
+        "name": "Start fan cleaning"
+      },
+      "clear_status_register": {
+        "name": "Clear status register"
+      },
+      "reset": {
+        "name": "Reset SEN66"
+      },
+      "activate_heater": {
+        "name": "activate_heater"
+      }
+    },
+    "binary_sensor": {
+      "speed_warning": {
+        "name": "Fan speed warning"
+      },
+      "co2_sensor_error": {
+        "name": "CO2 sensor error"
+      },
+      "pm_sensor_error": {
+        "name": "PM sensor error"
+      },
+      "gas_sensor_error": {
+        "name": "VOC/NOx sensor error"
+      },
+      "rht_sensor_error": {
+        "name": "RH&T sensor error"
+      },
+      "fan_error": {
+        "name": "Fan error"
+      }
+    }
+  }
+}
