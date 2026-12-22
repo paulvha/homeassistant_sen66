@@ -50,7 +50,7 @@
         "name": "Mass PM4.0"
       },
       "mass_pm10": {
-        "name": "Mass PM4.0"
+        "name": "Mass PM10.0"
       },
       "humidity": {
         "name": "Humidity"

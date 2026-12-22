@@ -23,7 +23,7 @@ I2C_SERIAL_NUMBER = [0xD0, 0x33]
 I2C_FIRMWARE_VERSION = [0xD1, 0x00]
 I2C_READ_STATUS_REGISTER = [0xD2, 0x06]
 I2C_CLEAR_STATUS_REGISTER = [0xD2, 0x10]
-I2C_ACTIVATE_SHT_HEATER = [0x67, 0x65] 
+I2C_ACTIVATE_SHT_HEATER = [0x67, 0x65]
 I2C_RESET = [0xD3, 0x04]
 
 # Length of response in bytes
@@ -39,17 +39,17 @@ PACKET_SIZE = 3
 
 # SEN66 sensor-keys
 MASS_CATEGORIES = (
-    "v_MassPM1", 
-    "v_MassPM2", 
-    "v_MassPM4", 
+    "v_MassPM1",
+    "v_MassPM2",
+    "v_MassPM4",
     "v_MassPM10"
 )
 
 NUM_CATEGORIES = (
     "v_NumPM0",
-    "v_NumPM1", 
-    "v_NumPM2", 
-    "v_NumPM4", 
+    "v_NumPM1",
+    "v_NumPM2",
+    "v_NumPM4",
     "v_NumPM10"
 )
 
@@ -64,7 +64,7 @@ OTHER_CATEGORIES = (
 # Status register for SEN66
 STATUS_SPEED_MASK = 1 << 21  # Bit 21: SPEED warning
 STATUS_PM_MASK = 1 << 11     # Bit 11: PM sensor error
-STATUS_CO2_MASK = 1 << 9     # Bit 9: CO2 sensor error 
+STATUS_CO2_MASK = 1 << 9     # Bit 9: CO2 sensor error
 STATUS_GAS_MASK = 1 << 7     # Bit 7: Gas sensor error
 STATUS_RHT_MASK = 1 << 6     # Bit 6: RH&T sensor error
 STATUS_FAN_MASK = 1 << 4     # Bit 4: FAN error
@@ -83,7 +83,7 @@ def probe_device(
     retries: int = 15,
     delay: float = 0.2,
     ) -> dict[str, Any]:
-        
+
     """Start the SEN66, wait until data is ready, read once, and close."""
     dev = SEN66(i2c_bus=i2c_bus, addr=addr)
     try:
@@ -105,7 +105,7 @@ class SEN66:
         self.addr = addr
         self._i2c_bus = i2c_bus
         self._bus: Any | None = None
-        
+
     # SMB bus functions
     def open(self) -> None:
         """Open the I2C bus. Blocking; call from an executor.
@@ -126,32 +126,32 @@ class SEN66:
             finally:
                 self._bus.close()
                 self._bus = None
-        
+
     # SEN66 read and write functions
     def read_sen66(self, length: int) -> list[int] | None:
         """ read from SEN66 bytes received to length """
         if self._bus is None:
             raise OSError(f"I2C bus {self._i2c_bus} is not open")
-            
+
         if length % PACKET_SIZE != 0:
             raise ValueError(f"Length {length} must be a multiple of {PACKET_SIZE}")
-               
+
         read_msg = i2c_msg.read(self.addr, length)
         self._bus.i2c_rdwr(read_msg)
         data = list(read_msg)
-        
+
         for offset in range(0, length, PACKET_SIZE):
             if self._crc_calc(data[offset : offset + 2]) != data[offset + 2]:
                 _LOGGER.warning("CRC error at byte offset %s", offset)
                 return None
 
         return data
-        
+
     def write_sen66(self, data: list) -> None:
         """ write command to SEN66 """
         if self._bus is None:
             raise OSError(f"I2C bus {self._i2c_bus} is not open")
-        
+
         _LOGGER.debug("write_sen66 [ 0x%x,0x%x ]", data[0], data[1])
         msg = i2c_msg.write(self.addr, data)
         self._bus.i2c_rdwr(msg)
@@ -172,8 +172,8 @@ class SEN66:
     def stop_measurement(self) -> None:
         """Stop active measurement without closing the I2C bus."""
         self.write_sen66(I2C_STOP_MEASUREMENT)
-        
-    def read_data_ready_flag(self, retries: int = 15, delay: float = 0.2) -> bool: 
+
+    def read_data_ready_flag(self, retries: int = 15, delay: float = 0.2) -> bool:
         """ check that data is ready """
 
         for _ in range(retries):
@@ -181,7 +181,7 @@ class SEN66:
             data = self.write_read_sen66(I2C_READ_DATA_READY_FLAG, NBYTES_READ_DATA_READY_FLAG)
             if data:
                 if data[1] == 1:
-                    return True 
+                    return True
             sleep(delay)
         return False
         """
@@ -191,13 +191,13 @@ class SEN66:
 
         return True if data[1] == 1 else False
         """
-                   
+
     def read(self) -> dict[str, Any]:
         """Read all values and return a parsed dict."""
         if not self.read_data_ready_flag():
             _LOGGER.warning("not ready")
             return {}
-        
+
         data = self.write_read_sen66(I2C_READ_MEASURED_VALUES, NBYTES_MEASURED_VALUES)
         if data is None:
             _LOGGER.warning("error during reading Mass-info")
@@ -212,7 +212,7 @@ class SEN66:
         result.update(self._parse_int_blocks(data[:12], MASS_CATEGORIES))
         result.update(self._parse_int_blocks(data[12:27], OTHER_CATEGORIES))
         result.update(self._parse_int_blocks(n_data[:15], NUM_CATEGORIES))
-        
+
         status = self.read_status_register()
         if status is not None:
             result["v_StatusRegister"] = f"0x{status:08X}"
@@ -278,7 +278,7 @@ class SEN66:
         _LOGGER.debug("activate heater")
         self.open()
         self.write_sen66(I2C_ACTIVATE_SHT_HEATER)
-        
+
     def reset(self) -> None:
         """Soft-reset the SEN66 and resume continuous measurement."""
         _LOGGER.debug("reset")
@@ -287,16 +287,16 @@ class SEN66:
         sleep(1)  # wait 1 second
         self.start_measurement()
 
-    
+
     # parse functions
     @staticmethod
     def _parse_int_blocks(
         data: list[int],
         categories: tuple[str, ...],
-    ) -> dict[str, int]:
+    ) -> dict[str, float]:
         """Convert CRC-validated 3-byte SEN66 blocks into big-endian uint16."""
-        parsed: dict[str, int] = {}
-        
+        parsed: dict[str, float] = {}
+
         scaling = {
             "Mass": 10,
             "Num": 10,
@@ -305,22 +305,22 @@ class SEN66:
             "voc": 10,
             "nox": 10,
         }
-        
+
         for block, name in enumerate(categories):
             offset = block * PACKET_SIZE
-            
+
             value = struct.unpack(
             ">H",
             bytes(data[offset:offset + 2]),)[0]
-            
+
             divisor = next(
             (fact for key, fact in scaling.items() if key in name),1,)
-            
+
             # if value is not available yet
             if value in (0xFFFF, 0x7FFF):
-                parsed[name] = 0
+                parsed[name] = float(0)
             else:
-                parsed[name] = value / divisor
+                parsed[name] = float(value / divisor)
 
         return parsed
 
@@ -334,8 +334,8 @@ class SEN66:
             "rht_sensor_error": bool(status & STATUS_RHT_MASK),
             "gas_sensor_error": bool(status & STATUS_GAS_MASK),
             "fan_error": bool(status & STATUS_FAN_MASK),
-        }    
-    
+        }
+
     # supporting calculation function
     @staticmethod
     def _crc_calc(data: list) -> int:
@@ -348,7 +348,7 @@ class SEN66:
                     crc = (crc << 1) ^ 0x31
                 else:
                     crc = crc << 1
-    
+
         # The checksum only contains 8-bit,
         # so the calculated value has to be masked with 0xFF
         return crc & 0x0000FF

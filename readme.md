@@ -42,6 +42,9 @@ The integration creates one **device** with the sensor, buttons and binary senso
 | **v_MassPM2** | Mass PM2.5 concentration μg/m3 -- 0.3 to 0.5 μm |
 | **v_MassPM4** | Mass PM4.0 concentration μg/m3 -- 0.3 to 0.5 μm |
 | **v_MassPM10** | Mass PM10 concentration μg/m3 -- 0.3 to 0.5 μm |
+| **v_MassPM10** | Mass PM10 concentration μg/m3 -- 0.3 to 0.5 μm |
+| **v_hum** | Humidity |
+| **v_temp** | Temperature |
 | **v_nox** | NOx Index points |
 | **v_voc** | VOC Index points |
 | **v_co2** | CO2 concentration |
@@ -55,7 +58,7 @@ The integration creates one **device** with the sensor, buttons and binary senso
 | **pm_sensor_error** | Error from status register |
 | **rht_sensor_error** | Error from status register |
 | **gas_sensor_error** | Error from status register |
-| **Fan_error** | Error from status register |
+| **fan_error** | Error from status register |
 
 ## Wiring
 Sensor
@@ -82,7 +85,7 @@ Sensor
 | **6 connected internally to pin 1** | |
 
 In case the I2C is NOT connect to GPIO2 / GPIO3, SDA and SCL both need 10K pull-up resistors to 3v3.
-When you connect the SEN66 to 5V, it will show values that are NOT REALISTIC !!
+
 
 ## Enabling I2C
 
@@ -108,6 +111,9 @@ Scan for the device:
 Expected address for SEN66: **0x6B**.
 
 ## versioning
+
+### Version 1.0.1.  December 2026
+ * update typo's
 
 ### Version 1.0.0.  December 2026
  * Initial version
