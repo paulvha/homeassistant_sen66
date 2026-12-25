@@ -56,6 +56,10 @@ class SEN66Coordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Stop measurement and close the I2C bus (blocking)."""
         self.reader.close()
         
+    def stop_sensor(self) -> None:
+        """Stop measurement NOT close I2C bus."""
+        self.reader.stop_measurement()
+        
     def start_fan_cleaning(self) -> None:
         """Trigger manual fan cleaning on the SEN66 (blocking)."""
         self.reader.start_fan_cleaning()

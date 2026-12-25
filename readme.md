@@ -50,8 +50,9 @@ The integration creates one **device** with the sensor, buttons and binary senso
 | **v_co2** | CO2 concentration |
 | **start_fan_cleaning** | Button to start fan cleaning |
 | **clear_status_register** | Button to clear status register |
-| **activate_heater** | Button to activate heater in sen66 |
-| **reset** | Button to reset sen66 |
+| **activate_heater** | Button to activate heater in sensor |
+| **stop_sensor** | Button to stop sensor |
+| **reset** | Button to reset /restart sensor |
 | **v_StatusRegister** | status register |
 | **speed_warning** | Warning from status register |
 | **co2_sensor_error** | Error from status register |
@@ -59,6 +60,7 @@ The integration creates one **device** with the sensor, buttons and binary senso
 | **rht_sensor_error** | Error from status register |
 | **gas_sensor_error** | Error from status register |
 | **fan_error** | Error from status register |
+| **started** | Error indicating sensor was stopped or running |
 
 ## Wiring
 Sensor
@@ -111,6 +113,11 @@ Scan for the device:
 Expected address for SEN66: **0x6B**.
 
 ## versioning
+
+### Version 1.1.0  December 2026
+ * added sensor-stop button
+ * fixed changing interval
+ * update for typos
 
 ### Version 1.0.1.  December 2026
  * update typo's

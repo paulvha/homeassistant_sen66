@@ -68,6 +68,13 @@ BINARY_SENSORS: tuple[SEN66BinarySensorEntityDescription, ...] = (
         device_class=BinarySensorDeviceClass.PROBLEM,
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
+    SEN66BinarySensorEntityDescription(
+        key="started",
+        translation_key="started",
+        data_key="started",
+        device_class=BinarySensorDeviceClass.PROBLEM,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
 )
 
 async def async_setup_entry(

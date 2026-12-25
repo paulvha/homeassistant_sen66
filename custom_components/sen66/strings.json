@@ -94,10 +94,13 @@
         "name": "Clear status register"
       },
       "reset": {
-        "name": "Reset SEN66"
+        "name": "Reset / restart"
       },
       "activate_heater": {
         "name": "activate_heater"
+      },
+      "stop_sensor": {
+        "name": "Stop Sensor"
       }
     },
     "binary_sensor": {
@@ -118,6 +121,9 @@
       },
       "fan_error": {
         "name": "Fan error"
+      },
+      "started": {
+        "name": "started"
       }
     }
   }

@@ -105,6 +105,8 @@ class SEN66:
         self.addr = addr
         self._i2c_bus = i2c_bus
         self._bus: Any | None = None
+        self._started = False               # to prevent IO errors after stop measurement
+        self.result: dict[str, Any] = {}         # to prevent IO errors after stop measurement
 
     # SMB bus functions
     def open(self) -> None:
@@ -168,10 +170,12 @@ class SEN66:
         _LOGGER.debug("start measurement ")
         self.write_sen66(I2C_START_MEASUREMENT)
         sleep(0.1)   # wait 100ms
+        self._started = True
 
     def stop_measurement(self) -> None:
         """Stop active measurement without closing the I2C bus."""
         self.write_sen66(I2C_STOP_MEASUREMENT)
+        self._started = False
 
     def read_data_ready_flag(self, retries: int = 15, delay: float = 0.2) -> bool:
         """ check that data is ready """
@@ -194,6 +198,11 @@ class SEN66:
 
     def read(self) -> dict[str, Any]:
         """Read all values and return a parsed dict."""
+        if self._started == False:
+            result1 = self.result.copy()
+            result1["started"] = True     # indicate problem / not started
+            return result1
+        
         if not self.read_data_ready_flag():
             _LOGGER.warning("not ready")
             return {}
@@ -208,16 +217,18 @@ class SEN66:
             _LOGGER.warning("error during reading Num-info")
             return {}
 
-        result: dict[str, Any] = {}
-        result.update(self._parse_int_blocks(data[:12], MASS_CATEGORIES))
-        result.update(self._parse_int_blocks(data[12:27], OTHER_CATEGORIES))
-        result.update(self._parse_int_blocks(n_data[:15], NUM_CATEGORIES))
+        self.result = {}
+        self.result.update(self._parse_int_blocks(data[:12], MASS_CATEGORIES))
+        self.result.update(self._parse_int_blocks(data[12:27], OTHER_CATEGORIES))
+        self.result.update(self._parse_int_blocks(n_data[:15], NUM_CATEGORIES))
 
         status = self.read_status_register()
         if status is not None:
-            result["v_StatusRegister"] = f"0x{status:08X}"
-            result.update(self.decode_status_register(status))
-        return result
+            self.result["v_StatusRegister"] = f"0x{status:08X}"
+            self.result.update(self.decode_status_register(status))
+        result1 = self.result.copy()
+        result1["started"] = False   # indicated OK, no problem
+        return result1
 
     def read_serial_number(self) -> str | None:
         """Read the ASCII serial number from the SEN66."""

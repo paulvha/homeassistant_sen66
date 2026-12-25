@@ -84,10 +84,13 @@
         "name": "Statusregister wissen"
       },
       "reset": {
-        "name": "SEN66 resetten"
+        "name": "reset / herstart"
       },
       "activate_heater": {
         "name": "Activeer heater"
+      },
+      "stop_sensor": {
+        "name": "Stop Sensor"
       }
     },
     "binary_sensor": {
@@ -108,6 +111,9 @@
       },
       "fan_error": {
         "name": "Ventilatorfout"
+      },
+      "started": {
+        "name": "Gestart"
       }
     }
   }

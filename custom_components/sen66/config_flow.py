@@ -8,6 +8,7 @@ from homeassistant import config_entries
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers import selector
+from homeassistant.config_entries import OptionsFlowWithReload
 
 from .const import (
     CONF_ADDR,
@@ -93,6 +94,8 @@ class SEN66ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         data={
                             CONF_BUS: bus,
                             CONF_ADDR: addr,
+                        },
+                        options={
                             CONF_SCAN_INTERVAL: scan_interval,
                         },
                     )
@@ -113,7 +116,7 @@ class SEN66ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
-class SEN66OptionsFlow(config_entries.OptionsFlow):
+class SEN66OptionsFlow(OptionsFlowWithReload):
     """Handle options updates for an existing SEN66 entry."""
 
     async def async_step_init(
@@ -122,7 +125,8 @@ class SEN66OptionsFlow(config_entries.OptionsFlow):
         """Update scan interval."""
         if user_input is not None:
             return self.async_create_entry(
-                data={CONF_SCAN_INTERVAL: int(user_input[CONF_SCAN_INTERVAL])}
+            title="",
+            data={CONF_SCAN_INTERVAL: int(user_input[CONF_SCAN_INTERVAL])},
             )
 
         current_interval = self.config_entry.options.get(
